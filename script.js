@@ -11,6 +11,9 @@ class SudokuGame {
         this.markedCells = Array(16).fill().map(() => Array(16).fill(false));
         this.startTime = Date.now();
         this.timerInterval = null;
+        this.lastHintRestoreTime = Date.now();
+        this.hintRestoreInterval = 15 * 60 * 1000; // 15 минут в миллисекундах
+        this.maxHints = 10; // Максимальное количество подсказок
         
         this.initializeGame();
         this.setupEventListeners();
@@ -18,11 +21,112 @@ class SudokuGame {
     }
 
     initializeGame() {
-        this.createBoard();
-        this.renderBoard();
-        this.updateDisplay();
-        this.updateHintButton();
-        this.updateCheckButton();
+        // Пытаемся загрузить сохраненную игру
+        if (this.loadGame()) {
+            this.renderBoard();
+            this.updateDisplay();
+            this.updateHintButton();
+            this.updateCheckButton();
+            this.showMessage('Игра загружена!', 'info');
+        } else {
+            this.createBoard();
+            this.renderBoard();
+            this.updateDisplay();
+            this.updateHintButton();
+            this.updateCheckButton();
+        }
+    }
+
+    saveGame() {
+        const gameState = {
+            board: this.board,
+            solution: this.solution,
+            fixed: this.fixed,
+            markedCells: this.markedCells,
+            moves: this.moves,
+            hintsLeft: this.hintsLeft,
+            lastCheckTime: this.lastCheckTime,
+            startTime: this.startTime,
+            lastHintRestoreTime: this.lastHintRestoreTime,
+            timestamp: Date.now()
+        };
+        
+        try {
+            localStorage.setItem('sudoku16x16_save', JSON.stringify(gameState));
+            return true;
+        } catch (error) {
+            console.error('Ошибка сохранения игры:', error);
+            return false;
+        }
+    }
+
+    loadGame() {
+        try {
+            const savedGame = localStorage.getItem('sudoku16x16_save');
+            if (!savedGame) {
+                return false;
+            }
+
+            const gameState = JSON.parse(savedGame);
+            
+            // Проверяем, что сохранение не слишком старое (не старше 7 дней)
+            const oneWeek = 7 * 24 * 60 * 60 * 1000;
+            if (Date.now() - gameState.timestamp > oneWeek) {
+                localStorage.removeItem('sudoku16x16_save');
+                return false;
+            }
+
+            this.board = gameState.board;
+            this.solution = gameState.solution;
+            this.fixed = gameState.fixed;
+            this.markedCells = gameState.markedCells;
+            this.moves = gameState.moves;
+            this.hintsLeft = gameState.hintsLeft;
+            this.lastCheckTime = gameState.lastCheckTime;
+            this.startTime = gameState.startTime;
+            this.lastHintRestoreTime = gameState.lastHintRestoreTime || Date.now();
+            
+            // Проверяем, нужно ли восстановить подсказки при загрузке
+            this.checkAndRestoreHints();
+            
+            return true;
+        } catch (error) {
+            console.error('Ошибка загрузки игры:', error);
+            localStorage.removeItem('sudoku16x16_save');
+            return false;
+        }
+    }
+
+    clearSavedGame() {
+        localStorage.removeItem('sudoku16x16_save');
+    }
+
+    checkAndRestoreHints() {
+        const currentTime = Date.now();
+        const timeSinceLastRestore = currentTime - this.lastHintRestoreTime;
+        
+        // Проверяем, прошло ли 15 минут с последнего восстановления
+        if (timeSinceLastRestore >= this.hintRestoreInterval) {
+            // Вычисляем, сколько раз нужно восстановить подсказки
+            const restoreCount = Math.floor(timeSinceLastRestore / this.hintRestoreInterval);
+            
+            // Добавляем подсказки, но не больше максимального количества
+            const oldHints = this.hintsLeft;
+            this.hintsLeft = Math.min(this.maxHints, this.hintsLeft + restoreCount);
+            
+            // Обновляем время последнего восстановления
+            this.lastHintRestoreTime = currentTime - (timeSinceLastRestore % this.hintRestoreInterval);
+            
+            // Обновляем отображение
+            this.updateDisplay();
+            this.updateHintButton();
+            
+            // Показываем сообщение, если подсказки были добавлены
+            if (this.hintsLeft > oldHints) {
+                const addedHints = this.hintsLeft - oldHints;
+                this.showMessage(`Восстановлено ${addedHints} подсказок!`, 'success');
+            }
+        }
     }
 
     createBoard() {
@@ -216,6 +320,9 @@ class SudokuGame {
                 cell.classList.remove('marked');
             }
         }
+        
+        // Сохраняем игру после изменения пометки
+        this.saveGame();
     }
 
     placeNumber(number) {
@@ -235,10 +342,15 @@ class SudokuGame {
         this.updateDisplay();
         this.renderBoard();
         
+        // Автоматически сохраняем игру после каждого хода
+        this.saveGame();
+        
         // Проверяем, решена ли головоломка
         if (this.isComplete()) {
             this.showMessage('Поздравляем! Головоломка решена!', 'success');
             this.stopTimer();
+            // Очищаем сохранение после завершения игры
+            this.clearSavedGame();
         }
     }
 
@@ -344,6 +456,7 @@ class SudokuGame {
         this.moves++;
         this.updateDisplay();
         this.renderBoard();
+        this.saveGame();
         this.showMessage('Доска очищена!', 'info');
     }
 
@@ -359,6 +472,7 @@ class SudokuGame {
         
         this.stopTimer();
         this.startTime = Date.now();
+        this.lastHintRestoreTime = Date.now();
         this.startTimer();
         
         this.createBoard();
@@ -367,6 +481,11 @@ class SudokuGame {
         this.updateHintButton();
         this.updateCheckButton();
         this.clearTempHighlighting();
+        
+        // Очищаем старое сохранение и создаем новое
+        this.clearSavedGame();
+        this.saveGame();
+        
         this.showMessage('Новая игра начата!', 'info');
     }
 
@@ -385,6 +504,11 @@ class SudokuGame {
             
             // Обновляем кнопку проверки каждую секунду
             this.updateCheckButton();
+            
+            // Проверяем восстановление подсказок каждую минуту
+            if (elapsed % 60 === 0) {
+                this.checkAndRestoreHints();
+            }
         }, 1000);
     }
 
@@ -446,6 +570,9 @@ class SudokuGame {
         this.updateDisplay();
         this.updateHintButton();
         
+        // Сохраняем игру после использования подсказки
+        this.saveGame();
+        
         // Показываем сообщение
         this.showMessage(`Подсказка: число ${correctNumber} в ячейке (${row + 1}, ${col + 1})`, 'success');
         
@@ -453,17 +580,32 @@ class SudokuGame {
         if (this.isComplete()) {
             this.showMessage('Поздравляем! Головоломка решена!', 'success');
             this.stopTimer();
+            this.clearSavedGame();
         }
     }
 
     updateHintButton() {
         const hintBtn = document.getElementById('hintBtn');
+        const currentTime = Date.now();
+        const timeSinceLastRestore = currentTime - this.lastHintRestoreTime;
+        const timeUntilNextRestore = this.hintRestoreInterval - timeSinceLastRestore;
+        
         if (this.hintsLeft <= 0) {
             hintBtn.disabled = true;
-            hintBtn.textContent = 'Подсказка (0)';
+            if (timeUntilNextRestore > 0) {
+                const minutesUntilRestore = Math.ceil(timeUntilNextRestore / 1000 / 60);
+                hintBtn.textContent = `Подсказка (0) - ${minutesUntilRestore}м`;
+            } else {
+                hintBtn.textContent = 'Подсказка (0)';
+            }
         } else {
             hintBtn.disabled = false;
-            hintBtn.innerHTML = `Подсказка (<span id="hintCount">${this.hintsLeft}</span>)`;
+            if (this.hintsLeft < this.maxHints && timeUntilNextRestore > 0) {
+                const minutesUntilRestore = Math.ceil(timeUntilNextRestore / 1000 / 60);
+                hintBtn.innerHTML = `Подсказка (<span id="hintCount">${this.hintsLeft}</span>) - ${minutesUntilRestore}м`;
+            } else {
+                hintBtn.innerHTML = `Подсказка (<span id="hintCount">${this.hintsLeft}</span>)`;
+            }
         }
     }
 

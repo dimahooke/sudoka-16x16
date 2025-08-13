@@ -242,37 +242,55 @@ h1 {
 }
 
 .number-pad {
-    margin-bottom: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 100;
 }
 
-.number-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 5px;
-    max-width: 600px;
-    margin: 0 auto;
+.number-column {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: auto;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.left-column {
+    left: 30px;
+}
+
+.right-column {
+    right: 30px;
 }
 
 .number-btn {
-    width: 100%;
-    height: 40px;
+    width: 50px;
+    height: 50px;
     border: 2px solid #ddd;
     background: white;
     color: #333;
-    font-size: 0.9em;
+    font-size: 1em;
     font-weight: bold;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: 8px;
     transition: all 0.3s ease;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .number-btn:hover {
     background: #f0f0f0;
     border-color: #667eea;
     transform: scale(1.1);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 
 .number-btn.active {
@@ -320,14 +338,18 @@ h1 {
         font-size: 0.7em;
     }
     
-    .number-grid {
-        grid-template-columns: repeat(8, 1fr);
-        max-width: 400px;
+    .number-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 0.9em;
     }
     
-    .number-btn {
-        height: 35px;
-        font-size: 0.8em;
+    .left-column {
+        left: 15px;
+    }
+    
+    .right-column {
+        right: 15px;
     }
     
     .controls {
@@ -349,13 +371,17 @@ h1 {
         font-size: 0.6em;
     }
     
-    .number-grid {
-        grid-template-columns: repeat(4, 1fr);
-        max-width: 300px;
+    .number-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 0.8em;
     }
     
-    .number-btn {
-        height: 30px;
-        font-size: 0.7em;
+    .left-column {
+        left: 10px;
+    }
+    
+    .right-column {
+        right: 10px;
     }
 }
