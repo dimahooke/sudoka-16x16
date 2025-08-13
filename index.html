@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Судоку 16x16</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Судоку 16x16</h1>
+        
+        <div class="game-info">
+            <div class="timer">Время: <span id="timer">00:00</span></div>
+            <div class="moves">Ходы: <span id="moves">0</span></div>
+        </div>
+
+        <div class="sudoku-board" id="sudokuBoard">
+            <!-- Сетка 16x16 будет создана JavaScript -->
+        </div>
+
+        <div class="controls">
+            <button id="newGameBtn" class="btn">Новая игра</button>
+            <button id="checkBtn" class="btn check-btn">Проверить</button>
+            <button id="hintBtn" class="btn hint-btn">Подсказка (<span id="hintCount">5</span>)</button>
+            <button id="clearBtn" class="btn">Очистить</button>
+        </div>
+
+        <div class="number-pad">
+            <div class="number-grid">
+                <button class="number-btn" data-number="1">1</button>
+                <button class="number-btn" data-number="2">2</button>
+                <button class="number-btn" data-number="3">3</button>
+                <button class="number-btn" data-number="4">4</button>
+                <button class="number-btn" data-number="5">5</button>
+                <button class="number-btn" data-number="6">6</button>
+                <button class="number-btn" data-number="7">7</button>
+                <button class="number-btn" data-number="8">8</button>
+                <button class="number-btn" data-number="9">9</button>
+                <button class="number-btn" data-number="10">10</button>
+                <button class="number-btn" data-number="11">11</button>
+                <button class="number-btn" data-number="12">12</button>
+                <button class="number-btn" data-number="13">13</button>
+                <button class="number-btn" data-number="14">14</button>
+                <button class="number-btn" data-number="15">15</button>
+                <button class="number-btn" data-number="16">16</button>
+            </div>
+        </div>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

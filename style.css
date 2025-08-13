@@ -1,0 +1,361 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    width: 100%;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 2.5em;
+    font-weight: 300;
+}
+
+.game-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 1.1em;
+    color: #666;
+}
+
+.sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 1px;
+    background: #333;
+    padding: 3px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Толстые границы для разделения на квадраты 4x4 */
+.sudoku-board::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: transparent;
+    border: 3px solid #333;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Вертикальные линии каждые 4 клетки */
+.sudoku-board::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(25% - 1.5px);
+    width: 3px;
+    background: #333;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Горизонтальные линии каждые 4 клетки */
+.sudoku-board .horizontal-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #333;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.sudoku-board .horizontal-line:nth-child(1) { top: calc(25% - 1.5px); }
+.sudoku-board .horizontal-line:nth-child(2) { top: calc(50% - 1.5px); }
+.sudoku-board .horizontal-line:nth-child(3) { top: calc(75% - 1.5px); }
+
+/* Вертикальные линии каждые 4 клетки */
+.sudoku-board .vertical-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #333;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.sudoku-board .vertical-line:nth-child(4) { left: calc(25% - 1.5px); }
+.sudoku-board .vertical-line:nth-child(5) { left: calc(50% - 1.5px); }
+.sudoku-board .vertical-line:nth-child(6) { left: calc(75% - 1.5px); }
+
+.cell {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    background: white;
+    border: none;
+    font-size: clamp(10px, 1.6vmin, 16px);
+    font-weight: normal;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cell.marked {
+    font-weight: bold;
+}
+
+.cell:hover {
+    background: #f0f0f0;
+    transform: scale(1.05);
+}
+
+.cell:focus {
+    outline: none;
+    background: #e3f2fd;
+    box-shadow: 0 0 10px rgba(33, 150, 243, 0.3);
+}
+
+.cell.fixed {
+    background: #f5f5f5;
+    color: #666;
+    cursor: not-allowed;
+    font-weight: bold;
+}
+
+.cell.fixed:hover {
+    background: #f5f5f5;
+    transform: none;
+}
+
+.cell.error {
+    background: #ffebee;
+    color: #d32f2f;
+}
+
+.cell.correct {
+    background: #e8f5e8;
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.cell.temp-error {
+    background: #ffcdd2;
+    color: #d32f2f;
+}
+
+.cell.temp-correct {
+    background: #c8e6c9;
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.cell.selected {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.hint-btn {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.hint-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.hint-btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.check-btn {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+}
+
+.check-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.check-btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.number-pad {
+    margin-bottom: 20px;
+}
+
+.number-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.number-btn {
+    width: 100%;
+    height: 40px;
+    border: 2px solid #ddd;
+    background: white;
+    color: #333;
+    font-size: 0.9em;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.number-btn:hover {
+    background: #f0f0f0;
+    border-color: #667eea;
+    transform: scale(1.1);
+}
+
+.number-btn.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+.message {
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 500;
+    min-height: 20px;
+}
+
+.message.success {
+    background: #e8f5e8;
+    color: #2e7d32;
+    border: 1px solid #4caf50;
+}
+
+.message.error {
+    background: #ffebee;
+    color: #d32f2f;
+    border: 1px solid #f44336;
+}
+
+.message.info {
+    background: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #2196f3;
+}
+
+@media (max-width: 900px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .sudoku-board {
+        max-width: 600px;
+    }
+    
+    .cell {
+        font-size: 0.7em;
+    }
+    
+    .number-grid {
+        grid-template-columns: repeat(8, 1fr);
+        max-width: 400px;
+    }
+    
+    .number-btn {
+        height: 35px;
+        font-size: 0.8em;
+    }
+    
+    .controls {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn {
+        width: 200px;
+    }
+}
+
+@media (max-width: 600px) {
+    .sudoku-board {
+        max-width: 400px;
+    }
+    
+    .cell {
+        font-size: 0.6em;
+    }
+    
+    .number-grid {
+        grid-template-columns: repeat(4, 1fr);
+        max-width: 300px;
+    }
+    
+    .number-btn {
+        height: 30px;
+        font-size: 0.7em;
+    }
+}
